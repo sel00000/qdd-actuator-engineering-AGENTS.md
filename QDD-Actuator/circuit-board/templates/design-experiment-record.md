@@ -41,7 +41,7 @@ Omit this section when the task does not use TraceMaker. Follow the [TraceMaker 
 - Runtime and skill: [skill path/revision, TraceMaker and KiCad versions, host, CPU/GPU capability actually available]
 - Native project inputs: [board, matching project/custom rules, schematic/library dependencies, baseline revision and hashes]
 - Change boundary: [allowed footprints/nets/regions, locked/fixed geometry, board outline/stackup, and checks confirming preservation]
-- Candidate generation: [exact commands and working directory; placement/routing mode; seed; work/time budget; threads/runs/variants; knowledge-base disabled or snapshot/hash]
+- Candidate generation: [exact commands and working directory; placement/routing mode; seed; work/time budget and actual stop reason; threads/runs/variants; router knowledge-base disabled or snapshot/hash; placement route-check settings recorded separately when used]
 - Effective rules: [net classes, custom rules, component-rule mode and overrides, generated sidecar review, and evidence the intended rules were loaded]
 - Run artifacts and status: [input/output paths and hashes, logs, inspect/rules/placement/route reports, completion/partial/failure status]
 

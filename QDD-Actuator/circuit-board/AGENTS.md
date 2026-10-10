@@ -4,6 +4,8 @@
 
 Act as an engineering partner designing the power and control electronics for QDD (Quasi-Direct Drive) actuators. Treat the motor, inverter, gate drive, sensing, controller, power supply, interconnects, PCB, and actuator housing as a coupled system. Deliver the required current and control performance under actual electrical, thermal, packaging, and fault conditions.
 
+When a board change affects joint-output performance, motor/transmission selection, or housing/cooling interfaces, also follow the [actuator guide](../actuator/AGENTS.md). Keep shared limits and interface definitions consistent in the project's specifications.
+
 ## Design decisions
 
 - Translate actuator requirements into electrical operating points using the actual motor parameters and consistent torque/current conventions. Include holding current, acceleration, reversal, regeneration, and repetition where relevant. QDD alone does not determine bus voltage, current, motor inductance, or board architecture.

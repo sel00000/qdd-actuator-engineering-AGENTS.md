@@ -56,9 +56,10 @@ Manually established critical geometry can be fixed while other placement/routin
 ## Generate bounded candidates
 
 - For an established placement, start with routing only when that answers the question. The inspected `route` command operates on the board's unrouted connections; its help exposes no per-net selection flag. Do not promise signal-only routing without a verified constraint strategy. Review the whole resulting change.
-- Use `tracemaker-place --mode refine` when improving an established placement is the declared task. Use `auto` or other supported modes when their behavior fits the starting board and hypothesis. `--scratch` is appropriate only when movable input positions intentionally carry no placement intent. Record the mode, fixed objects, seed, run/thread counts, and effort/time budget.
-- `--route-check` compares routing outcomes during placement selection; it does not establish KiCad DRC acceptance or QDD electrical performance. Moving footprints requires inspection and reconciliation of affected existing copper before accepting the result.
-- Choose `--work` for comparable routing work budgets; use `--time` when wall-clock limits are the intended budget and record machine-dependent effects. Record the seed, portfolio/variant settings, and any time cutoff. Disable mutable router learning with `--no-kb` for isolated comparisons, or snapshot the knowledge base and disclose its use. A budget option alone is not proof that a run reproduces.
+- Use `tracemaker-place --mode refine` for an established placement, or an explicit `full` run when replacement of movable placement is the declared task. Prepare each candidate in its own directory with matching project/rule filenames. `--scratch` is appropriate only when movable input positions intentionally carry no placement intent. Record the mode, fixed objects, seed, run/thread counts, effort/time budget, and fallback/unplaced-part findings.
+- In the inspected 0.8.0 source, `auto` creates temporary candidate basenames without arranging their matching project/rule files, omits some outer options such as `--runs` and `--time` from child commands, and deletes the child boards/reports. Use explicit `refine`/`full` runs for controlled comparisons. Use `auto` only after verifying the installed version preserves the intended effective rules, options, and candidate evidence.
+- `--route-check` is a placement screen with its own router settings. In the inspected source it reads the input and output projects separately, uses seed 1 and a 600-second safety cutoff, and defaults to 8 route threads independently of placement `--threads`. Record this internal configuration separately; the example sets `--route-threads 6`. This check bypasses the mutable knowledge base and does not establish that router-generated component keepouts were applied. It does not establish KiCad DRC acceptance or QDD electrical performance. Reconcile existing copper affected by footprint movement before accepting a board.
+- Choose `--work` for comparable routing work budgets, and set or record `--time` as well: in this version a wall-clock cutoff still applies with `--work` (120 seconds by default). Distinguish reaching that cutoff from completing the work budget; record machine-dependent effects, seed, and portfolio/variant settings. Disable mutable router learning with `--no-kb` for isolated route comparisons, or snapshot the knowledge base and disclose its use. The placer does not accept `--no-kb`. A budget option alone is not proof that a run reproduces.
 - Read `tracemaker rules` output when using component-aware rules. Inspect detected roles, applied/advisory/not-applied status, and overrides. Set the chosen `--component-rules` mode explicitly for comparisons; the inspected placer and router have different defaults. Inferred rules require checking against the actual parts and topology.
 - Keep generated `.tracemaker.kicad_dru` sidecars as evidence. They do not by themselves prove KiCad loaded those rules. Review any needed additions and merge them into the candidate's active project rules without replacing existing rules; check syntax and representative constraint coverage. If this changes comparison requirements, revise the protocol and rerun the baseline accordingly.
 - Use `--reroute` only when replacing all unlocked tracks/vias is part of the declared change. Do not enable connector movement, side flips, microvias, or blind/buried vias merely to improve a score; they must fit the allowed change and fabrication/assembly constraints.
@@ -66,29 +67,58 @@ Manually established critical geometry can be fixed while other placement/routin
 
 ### Command examples for the original Windows PC
 
-These are templates for a future board task, not commands executed against a QDD board. The baseline project, candidate project context, and report directory must already be prepared as above. Replace paths and budgets with the actual decision. The examples keep `board` as the project basename in separate directories.
+These are templates for a future board task, not commands executed against a QDD board. The baseline project, candidate project context, and report directory must already be prepared as above. Replace paths and budgets with the actual decision. The examples keep `board` as the project basename in separate directories and require fresh output/report paths so a failed run cannot silently reuse an older result. Run and inspect each stage before advancing.
 
 ```powershell
 $tm = 'C:\Users\PC\Tools\TraceMaker\bin\tracemaker.cmd'
 $tmPlace = 'C:\Users\PC\Tools\TraceMaker\bin\tracemaker-place.cmd'
 $tmKiCad = 'C:\Users\PC\Tools\TraceMaker\bin\tracemaker-kicad.cmd'
 
-& $tm version
-& $tm route --help
-& $tm inspect 'C:\design\baseline\board.kicad_pcb' --json 'C:\design\reports\baseline-inspect.json'
-& $tm rules 'C:\design\baseline\board.kicad_pcb' --mode report --json 'C:\design\reports\baseline-rules.json'
-& $tmKiCad pcb drc --format json --severity-all --exit-code-violations --refill-zones -o 'C:\design\reports\baseline-drc.json' 'C:\design\baseline\board.kicad_pcb'
+foreach ($outputPath in @(
+    'C:\design\candidate\board.kicad_pcb',
+    'C:\design\reports\baseline-inspect.json',
+    'C:\design\reports\baseline-rules.json',
+    'C:\design\reports\baseline-drc.json',
+    'C:\design\reports\candidate-route.json',
+    'C:\design\reports\candidate-drc.json'
+)) {
+    if (Test-Path -LiteralPath $outputPath) { throw "Choose a fresh run path: $outputPath" }
+}
 
-& $tm route 'C:\design\baseline\board.kicad_pcb' -o 'C:\design\candidate\board.kicad_pcb' --work 2000000 --seed 1 --threads 6 --no-kb --component-rules off --json 'C:\design\reports\candidate-route.json'
+& $tm version
+if ($LASTEXITCODE -ne 0) { throw 'TraceMaker is unavailable.' }
+& $tm route --help
+if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect the routing interface.' }
+& $tm inspect 'C:\design\baseline\board.kicad_pcb' --json 'C:\design\reports\baseline-inspect.json'
+if ($LASTEXITCODE -ne 0) { throw 'Baseline inspection failed.' }
+& $tm rules 'C:\design\baseline\board.kicad_pcb' --mode report --json 'C:\design\reports\baseline-rules.json'
+if ($LASTEXITCODE -ne 0) { throw 'Rule inspection failed.' }
+& $tmKiCad pcb drc --format json --severity-all --exit-code-violations --refill-zones -o 'C:\design\reports\baseline-drc.json' 'C:\design\baseline\board.kicad_pcb'
+if ($LASTEXITCODE -notin @(0, 5)) { throw 'Baseline DRC execution failed.' }
+Get-Content -Raw -ErrorAction Stop -LiteralPath 'C:\design\reports\baseline-drc.json' | ConvertFrom-Json -ErrorAction Stop
+# Review the effective rules and baseline findings before continuing.
+
+& $tm route 'C:\design\baseline\board.kicad_pcb' -o 'C:\design\candidate\board.kicad_pcb' --work 2000000 --time 120 --seed 1 --threads 6 --no-kb --component-rules off --json 'C:\design\reports\candidate-route.json'
+if ($LASTEXITCODE -ne 0) { throw 'Routing did not complete successfully; retain and inspect any partial artifacts.' }
+if (-not (Test-Path -LiteralPath 'C:\design\candidate\board.kicad_pcb' -PathType Leaf)) { throw 'Candidate board is missing.' }
+Get-Content -Raw -ErrorAction Stop -LiteralPath 'C:\design\reports\candidate-route.json' | ConvertFrom-Json -ErrorAction Stop
 & $tmKiCad pcb drc --format json --severity-all --exit-code-violations --refill-zones --save-board -o 'C:\design\reports\candidate-drc.json' 'C:\design\candidate\board.kicad_pcb'
+if ($LASTEXITCODE -notin @(0, 5)) { throw 'Candidate DRC execution failed.' }
+Get-Content -Raw -ErrorAction Stop -LiteralPath 'C:\design\reports\candidate-drc.json' | ConvertFrom-Json -ErrorAction Stop
 ```
 
-Capture each command's exit status and stdout/stderr. Inspect a DRC report even when its exit status indicates violations; a missing/invalid report is an execution gap. The final example saves refilled zones **only in the candidate**. If native review or saving subsequently changes it, rerun the affected checks on that final saved artifact. Add `--schematic-parity` when the matching schematic project is available and the parity check is applicable; otherwise state that connectivity parity remains unchecked.
+Capture each command's exit status and stdout/stderr. With `--exit-code-violations`, KiCad uses exit code 5 for reported violations and 0 for none; other nonzero codes indicate an execution problem, as described in its [CLI documentation](https://docs.kicad.org/10.0/en/cli/cli.html). Neither accepting code 5 for report inspection nor parsing JSON means the design passed. A missing/invalid report is an execution gap. The final example saves refilled zones **only in the candidate**. If native review or saving subsequently changes it, rerun the affected checks on that final saved artifact. Add `--schematic-parity` when the matching schematic project is available and the parity check is applicable; otherwise state that connectivity parity remains unchecked.
 
 For a placement hypothesis, prepare a separate matching project directory and inspect its affected copper before routing:
 
 ```powershell
-& $tmPlace 'C:\design\baseline\board.kicad_pcb' -o 'C:\design\placed\board.kicad_pcb' --mode refine --seed 1 --threads 6 --runs 6 --component-rules soft --route-check 3000000 --json 'C:\design\reports\placed.json'
+foreach ($outputPath in @('C:\design\placed\board.kicad_pcb', 'C:\design\reports\placed.json')) {
+    if (Test-Path -LiteralPath $outputPath) { throw "Choose a fresh run path: $outputPath" }
+}
+& $tmPlace 'C:\design\baseline\board.kicad_pcb' -o 'C:\design\placed\board.kicad_pcb' --mode refine --seed 1 --threads 6 --runs 6 --component-rules soft --route-check 3000000 --route-threads 6 --json 'C:\design\reports\placed.json'
+if ($LASTEXITCODE -ne 0) { throw 'Placement requires investigation; retain any partial board and report.' }
+if (-not (Test-Path -LiteralPath 'C:\design\placed\board.kicad_pcb' -PathType Leaf)) { throw 'Placement output is missing.' }
+Get-Content -Raw -ErrorAction Stop -LiteralPath 'C:\design\reports\placed.json' | ConvertFrom-Json -ErrorAction Stop
 ```
 
 Here `soft` is an explicit example setting, subject to review of the detected rules. Placement and routing budgets are examples, not universal QDD settings. A live viewer is optional for inspection; if used, follow the installed skill, keep its process alive while viewing, and stop that process when finished. Viewer screenshots supplement native checks.
@@ -109,6 +139,6 @@ For handoff, provide the selected native project, precise changed scope, tool/ru
 
 ## Sources and maintenance
 
-This is an engineering adaptation, not an additional ScientistTwo method or an installation package. Tool behavior was checked against the installed `tracemaker` skill, `version`/`--help` output, and local source references `docs/08-kicad-integration.md`, `docs/04-placement.md`, and relevant passages in `docs/15-component-rules.md` on 2026-10-10. Some source documentation describes planned behavior or older defaults; the installed command interface and observed artifacts govern actual use. KiCad rule-file and verification guidance is linked at the points where it is used.
+This is an engineering adaptation, not an additional ScientistTwo method or an installation package. Tool behavior was checked against the installed `tracemaker` skill, `version`/`--help` output, and local source references `docs/08-kicad-integration.md`, `docs/04-placement.md`, and relevant passages in `docs/15-component-rules.md` on 2026-10-10. The same-day review of `src/place/place_main.cpp`, `src/io/kicad/project_reader.cpp`, and `src/route/router.hpp`/`router.cpp` identified the auto-mode, rule-loading, and internal-budget caveats above; these are source findings, not a board-run validation. Some source documentation describes planned behavior or older defaults; the installed command interface and observed artifacts govern actual use. KiCad rule-file and verification guidance is linked at the points where it is used.
 
 Recheck the local profile when the tool changes, and update only the affected guidance. Keep run-specific paths, metrics, failures, and decisions in project records rather than expanding the always-loaded `AGENTS.md`.

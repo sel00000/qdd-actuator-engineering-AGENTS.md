@@ -98,7 +98,7 @@ Expand a promising screen to the relevant operating and tolerance envelope. "Ful
 
 Include relevant combinations, not only independent nominal sweeps: for example, supply extremes, current direction and magnitude, temperature, modulation limits, duty cycle, component tolerances, cooling, and source acceptance during regeneration. Check worst-case margins as well as typical or average performance. Keep critical limits as explicit pass/fail constraints.
 
-Reserve relevant confirmation cases or independent repeat runs when feasible. If a confirmation case guides further tuning, record that use and obtain appropriate fresh confirmation before claiming generalization. Match computation or test effort across candidates or disclose the additional cost. An improvement smaller than model or measurement uncertainty remains unresolved.
+Reserve relevant confirmation cases or independent repeat runs when feasible. If a confirmation case guides further tuning, record that use and obtain appropriate fresh confirmation before claiming generalization. Match computation or test effort across candidates or disclose the additional cost. Evaluate uncertainty in the baseline–candidate difference, including shared or correlated contributions, against the predeclared comparison rule. State the basis and coverage of any uncertainty interval; if it does not resolve the decision, mark the claimed improvement inconclusive. This applies the uncertainty-combination principles in [NIST TN 1297 §5](https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-5-combined-standard-uncertainty) to the comparison; do not substitute either individual result's uncertainty for that of the difference.
 
 ### Attribute improvements
 
@@ -174,6 +174,8 @@ Mark each applicable check as supported, open, failed, or not applicable with a 
 Screen on the same representative switching condition using identical processing and a justified current reference. Examine error at the actual ADC acquisition window and settling or delay, rather than selecting an attractive point on a waveform. A simulation-based reference yields a simulation comparison; an independent calibrated measurement is needed for measured current accuracy.
 
 For promising candidates, expand to relevant current polarities, bus and temperature conditions, modulation extremes, tolerance cases, and duty cycles. Check whether the filter is shared with any protection path and verify the affected response. Keep the same definitions for peak error, RMS error, delay, and current range across all runs.
+
+Include affected closed-loop stability, transient-response, and saturation-recovery criteria from the [sensing/control reference](qdd-board-engineering.md#sensing-control). Improved sampled-current noise or settling alone does not establish improved controlled-current performance.
 
 Compare B0, H1, H2, and H3 to attribute any change. If noise improves but a required sampling or protection limit fails, reject or refine that candidate. If data are missing, use `INCONCLUSIVE`. If confirmation supports the declared criteria, accept only within the demonstrated operating and evidence scope. Until these experiments run, all result fields remain unmeasured.
 

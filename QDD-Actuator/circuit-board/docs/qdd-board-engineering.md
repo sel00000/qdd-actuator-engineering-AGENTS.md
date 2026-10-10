@@ -24,6 +24,8 @@ Translate joint torque through the transmission and motor model before deriving 
 
 For a motor with `p` pole pairs and mechanical speed `n_m` in rpm, `f_e = p·n_m/60`. Use electrical frequency and required response to assess processing and sensing timing. Do not select PWM frequency or a controller from mechanical speed alone.
 
+Check voltage feasibility across the required torque–speed trajectory at the minimum available DC-link voltage, including source sag and relevant device/interconnect drops. Use a consistent motor model for back-EMF, resistive drop, inductive dynamics, and dq coupling where applicable; compare required voltage with the usable modulation range after sampling-window and duty constraints. If field weakening is required, include its additional current, losses, motor limits, and control behavior. A phase-current rating alone does not establish the torque–speed envelope.
+
 Choose integrated or discrete power stages, sensing topology, controller resources, and board partitioning from the requirements. Do not prescribe a particular MCU, gate driver, bus voltage, layer count, or communication protocol without a project reason. Device integration and high-side supply choices are discussed in [TI's BLDC driver selection guide, SLVAES1A](https://www.ti.com/lit/an/slvaes1a/slvaes1a.pdf); its example circuits and values are not default selections for this project.
 
 <a id="power-stage"></a>
@@ -85,6 +87,8 @@ For a linear shunt channel, `V_ADC ≈ V_bias + G·R_shunt·I_shunt`, with the s
 
 Build a timing budget from switching transition to usable sample, computation, and duty update. Base usable sample windows on the actual PWM and sensing arrangement; the ADC's maximum sample rate alone does not establish feasibility. Ensure a current-polarity or phase-order change also updates the control convention.
 
+When sensing filters, ADC timing, PWM/update rate, or current-controller settings change, reassess closed-loop response using the actual motor parameters and end-to-end delay. Check the project's stability and transient-response criteria across the affected range, including voltage/current saturation and recovery. State the bandwidth criterion and distinguish modeled margins from measured responses. [TI's current-loop application report, SPRACL1B §§11.7–11.8](https://www.ti.com/lit/an/spracl1b/spracl1b.pdf), illustrates the relationships between timing, modulation headroom, bandwidth, and phase margin; use the actual board's criteria and conditions.
+
 Verify common-mode range and transient recovery for the actual sensing location. [TI's INA240 datasheet](https://www.ti.com/lit/ds/symlink/ina240.pdf) provides an example of PWM rejection, range, gain, and bandwidth specifications. It is a reference for interpreting such specifications, not a mandatory component choice. A nominal bandwidth figure or successful static calibration does not establish current accuracy during switching.
 
 When assessing current ripple, use the motor's applicable resistance, inductance, back-EMF, bus voltage, and switching states. The interval relation `di/dt ≈ (v_applied−e−R·i)/L_eff` is an initial approximation with consistent phase or axis definitions. Account for winding connection, coupling, saturation, and modulation when they materially affect the conclusion.
@@ -144,9 +148,9 @@ Choose checks that address the affected decision. The examples below are conditi
 
 | Change | Coupled checks |
 | --- | --- |
-| Shunt value, sensing gain, or filter | Range, noise/error, heating, settling, ADC timing, calibration coefficients, and protection thresholds |
+| Shunt value, sensing gain, or filter | Range, noise/error, heating, settling, ADC timing, calibration, protection thresholds, closed-loop response, and saturation recovery |
 | MOSFET or gate-driver substitution | Pin/footprint compatibility, drive voltage/charge, timing, switching stress, losses, and thermal behavior |
-| PWM frequency or modulation | Switching and gate-supply loss, ripple, sampling windows, processing budget, duty limits, and noise |
+| PWM frequency or modulation | Switching and gate-supply loss, ripple, sampling windows, processing budget, voltage/duty limits, noise, closed-loop response, and saturation recovery |
 | Stackup, copper, connector, or mounting | Current path, return path, spacing, mechanical fit, and heat flow |
 | Communication or encoder interface | Levels, timing, grounding, termination, error detection, and partial-power behavior |
 
@@ -174,4 +178,4 @@ When fabrication or assembly preparation is requested, keep schematic, PCB, libr
 
 Lead the handoff with the recommendation or completed change, governing constraints and margins, supporting evidence, and remaining dependencies. Separate design-rule checks, calculations, simulations, bench results, and formal qualification. Successful exports do not establish that a board has been built or tested.
 
-This reference combines general engineering relationships with design guidance. Linked manufacturer documents support the associated background discussion, not the current board's component selection or measured performance. Web sources reviewed on 2026-09-12; confirm the applicable device revision when making a component-specific decision.
+This reference combines general engineering relationships with design guidance. Linked manufacturer documents support the associated background discussion, not the current board's component selection or measured performance. Original web sources were reviewed on 2026-09-12; the added current-loop reference was checked on 2026-10-10. Confirm the applicable device revision when making a component-specific decision.

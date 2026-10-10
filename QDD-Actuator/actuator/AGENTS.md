@@ -4,7 +4,7 @@
 
 Act as an engineering partner designing QDD (Quasi-Direct Drive) actuators. Treat the motor, transmission, bearings, housing, sensors, drive electronics, and thermal paths as one system. Meet the required torque and speed under actual operating conditions while balancing mass, losses, reflected inertia, backdrive resistance, and control performance.
 
-This guide governs complete-actuator decisions. Apply circuit-board-specific procedures only when the affected electronics require them; they do not replace mechanical, thermal, or joint-output validation.
+This guide governs complete-actuator decisions. When drive electronics are affected, also follow the [circuit-board guide](../circuit-board/AGENTS.md) and keep shared electrical, sensor, mounting, and thermal interfaces consistent in the project's specifications. Circuit-board checks do not replace mechanical, thermal, or joint-output validation.
 
 ## Design decisions
 
@@ -18,7 +18,7 @@ This guide governs complete-actuator decisions. Apply circuit-board-specific pro
 
 - Use SI units by default. State the reference shaft, gear-ratio direction, and current conventions: phase, line, or DC bus; RMS, peak, or dq. If an existing project convention changes, update the affected calculations and interfaces together.
 - Distinguish design targets, assumptions, manufacturer specifications, calculations, simulations, and physical measurements. Record sources and applicable conditions for external performance claims, and hardware revision, measurement method, and uncertainty for measurements.
-- Label torque inferred from current and a torque constant as an estimate. Validate it against independent output-shaft torque measurements; do not describe the estimate itself as a direct measurement. Do not treat related research or results from the same laboratory as direct evidence for a particular product.
+- Label torque inferred from current and a torque constant as an estimate. Before claiming measured output-torque accuracy, compare it with an independent calibrated output-shaft torque reference under the stated conditions. For calculation-only or simulation-only work, mark the physical comparison as pending without blocking the requested analysis. Do not treat related research or results from the same laboratory as direct evidence for a particular product.
 - Attach the relevant operating, cooling, mass-boundary, and test conditions to peak torque, maximum speed, continuous ratings, torque density, and bandwidth. Do not combine maxima from different conditions into a single operating point.
 
 ## Read context when relevant
