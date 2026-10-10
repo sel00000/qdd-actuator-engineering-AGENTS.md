@@ -45,6 +45,23 @@ flowchart TD
 
 Every feedback path is bounded by the declared task budget and stop conditions. A retained prior result may remain noncompliant; preserving it does not imply acceptance. A missing tool or measurement ends the dependent branch with a recorded evidence gap while independent work continues.
 
+### TraceMaker within this loop
+
+For native KiCad layout work, use the installed `tracemaker` skill and the [TraceMaker workflow](tracemaker-workflow.md). This is a project-specific implementation tool for the existing loop; the ScientistTwo paper does not prescribe TraceMaker. Read this mapping only when inspection, placement, or routing is part of the task.
+
+| Research/design stage | TraceMaker contribution | Evidence needed to advance |
+| --- | --- | --- |
+| Reproduce baseline | Inspect the board, record versions and effective rules, and preserve the native project | Baseline hashes, KiCad DRC findings, existing geometry, and the supported limitation |
+| Form a hypothesis | Specify allowed footprint/copper changes and fixed critical features | An electrical or geometric mechanism and a measurable prediction |
+| Screen | Generate bounded placement or routing candidates in separate project copies | Execution logs, candidate board, run settings, KiCad DRC delta, and affected geometry review |
+| Validate affected envelope | Supply the candidate geometry for the required analysis or tests | Applicable current-path, return-path, switching, sensing, thermal, and fabrication checks at the required evidence level |
+| Attribute gains | Compare routing-only, placement-only where meaningful, or combined variants | Matched budgets/rules and evidence that separates the effects; a changed placement must have its affected copper reconciled |
+| Review and promote | Inspect the final saved candidate and reconcile its records | Scoped verdict, reproducibility, active rule coverage, and claim-to-artifact agreement |
+
+Keep router knowledge-base state, seed, work/time budget, placement mode, component-rule mode, and effective project rules fixed or explicitly declared as candidate variables. A route-check winner is a screening result. Lower wirelength, fewer vias, or more completed connections cannot compensate for a failed gate-loop, Kelvin-sense, current-path, or other hard constraint.
+
+Retain partial candidates and failed runs. Use `INCONCLUSIVE` for missing or invalid tool evidence; use `REJECT` when valid evidence demonstrates a required-limit failure. Record the comparison using the optional [TraceMaker fields](../templates/design-experiment-record.md#tracemaker-record).
+
 ### Frame the decision and comparison
 
 Record the question, baseline revision, affected requirements, decision metrics, hard limits, allowed changes, evidence needed, and available resources. Define how each metric is calculated and what improvement or acceptable trade-off means before inspecting candidate results. Use existing numerical requirements; if thresholds are unresolved, label the comparison exploratory and avoid claiming formal acceptance.

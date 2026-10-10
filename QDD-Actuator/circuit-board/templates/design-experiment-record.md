@@ -32,6 +32,27 @@ Protocol ID/revision: [identifier]. Baseline and candidate use this same revisio
 - Reserved confirmation cases or repeats, if relevant: [which evidence has not guided tuning]
 - Protocol amendments: [reason, new revision, and baseline/candidate reruns needed]
 
+<a id="tracemaker-record"></a>
+
+## TraceMaker record, when used
+
+Omit this section when the task does not use TraceMaker. Follow the [TraceMaker workflow](../docs/tracemaker-workflow.md); placeholders are not execution evidence.
+
+- Runtime and skill: [skill path/revision, TraceMaker and KiCad versions, host, CPU/GPU capability actually available]
+- Native project inputs: [board, matching project/custom rules, schematic/library dependencies, baseline revision and hashes]
+- Change boundary: [allowed footprints/nets/regions, locked/fixed geometry, board outline/stackup, and checks confirming preservation]
+- Candidate generation: [exact commands and working directory; placement/routing mode; seed; work/time budget; threads/runs/variants; knowledge-base disabled or snapshot/hash]
+- Effective rules: [net classes, custom rules, component-rule mode and overrides, generated sidecar review, and evidence the intended rules were loaded]
+- Run artifacts and status: [input/output paths and hashes, logs, inspect/rules/placement/route reports, completion/partial/failure status]
+
+| Check or metric | Baseline | Candidate | Evidence and disposition |
+| --- | --- | --- | --- |
+| KiCad DRC errors, warnings, and exclusions | [counts and details] | [counts and details] | [new / resolved / retained findings, nets/locations, and waiver reasons] |
+| Remaining unconnected items | [count and item identities] | [count and item identities] | [KiCad report; distinguish engine connection counts] |
+| Intended geometry and protected objects | [reference geometry] | [actual changes] | [commutation/gate loops, Kelvin pickup, returns, neck-downs, vias, cooling, and mechanical interfaces as affected] |
+| Declared optimization metric | [value and definition] | [same definition] | [wirelength, via count, routability, or another scoped metric; include budget] |
+| Final saved artifact | [hash/revision] | [hash/revision] | [zone refill, reopen/readback, applicable DRC/parity, and remaining gaps] |
+
 ## Execution and results
 
 Execution status: **NOT RUN**. Set from actual execution; keep separate from the critic verdict.

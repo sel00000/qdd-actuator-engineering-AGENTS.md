@@ -31,10 +31,16 @@ Use existing requirements, interface definitions, design decisions, and source f
 | Gate drive, bootstrap supply, or switching behavior | [Board reference §3](docs/qdd-board-engineering.md#gate-drive) |
 | Current sensing, ADC, PWM, or rotor-angle interface | [Board reference §4](docs/qdd-board-engineering.md#sensing-control) |
 | Placement, routing, stackup, cooling, or EMC | [Board reference §5](docs/qdd-board-engineering.md#layout-thermal) |
+| Inspecting a native KiCad board or generating placement/routing candidates | Installed `tracemaker` skill and [TraceMaker workflow](docs/tracemaker-workflow.md) |
 | Auxiliary power, communications, or fault behavior | [Board reference §6](docs/qdd-board-engineering.md#interfaces-protection) |
 | Review, bring-up, manufacturing files, or handoff | [Board reference §7](docs/qdd-board-engineering.md#verification-delivery) |
 
 Keep changing specifications, component values, calibration parameters, and detailed procedures in their established project locations. Preserve existing ECAD and naming conventions unless the task requires a change.
+
+## TraceMaker for circuit-board work
+
+- Use the installed `tracemaker` skill when inspecting `.kicad_pcb` files or producing placement/routing candidates. Read its current `SKILL.md` when selected; use the [tool workflow](docs/tracemaker-workflow.md#tool-selection) for discovery, verified entry points, and fallback. Schematic-only analysis, component selection, documentation edits, and mechanical actuator work do not require a TraceMaker run.
+- Preserve the baseline and project rules; generate separate candidates with a declared change scope and bounded run budget. Constrain critical QDD geometry before automation and inspect what actually changed. Evaluate each candidate using comparable KiCad DRC reports and the affected electrical/layout criteria; route completion or a placer score alone cannot promote it.
 
 ## Evidence-driven design improvement
 

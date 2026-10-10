@@ -95,6 +95,8 @@ When assessing current ripple, use the motor's applicable resistance, inductance
 
 Review actual connectivity and geometry. Establish stackup, copper thickness, fabrication constraints, return references, and enclosure contact before making claims about current handling or noise.
 
+For native KiCad inspection and placement/routing candidates, use the installed `tracemaker` skill through the [TraceMaker workflow](tracemaker-workflow.md). Translate the design intent below into fixed geometry, project rules, and explicit review criteria before automation. Recheck the affected paths after placement, routing, and zone refill; geometric optimization does not establish electrical performance.
+
 | Area | Design intent to verify |
 | --- | --- |
 | Commutation loop | Local DC-link bypass placement and a short, low-inductance path through the switching devices and capacitor |
@@ -151,6 +153,8 @@ Choose checks that address the affected decision. The examples below are conditi
 ### Source and design-rule checks
 
 Check symbol-to-footprint pin mapping, package variant, exposed-pad connection, connector orientation, component ratings, and assembly population against authoritative component and manufacturing information. Synchronize schematic and PCB connectivity and use project-specific ERC/DRC rules. Record the reason for a waived violation; do not hide an unresolved electrical issue by weakening the rules.
+
+For TraceMaker candidates, preserve the matching project/rule files and compare baseline and final KiCad DRC findings by type, location, and disposition, including remaining unconnected items and exclusions. Review the saved board and critical geometry as described in [candidate verification](tracemaker-workflow.md#candidate-verification). A rule suggested by TraceMaker counts as checked only after its intended constraint is present and active in the validation project.
 
 Use named physical quantities and clear interfaces in calculations and firmware configuration. Preserve units, current conventions, phase order, hardware revision, and calibration version. Comments and design notes should explain verified assumptions, limits, and decisions that names and structure cannot express.
 
